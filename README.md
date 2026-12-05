@@ -63,7 +63,7 @@ exec zsh
 
 ### 初回の認証
 
-認証情報はリポジトリに入れないため、マシンごとに手で済ませます。
+認証情報はリポジトリに入れないため、`exec zsh` のあとにマシンごとに手で済ませます。
 
 | 対象 | 操作 | 補足 |
 |---|---|---|
@@ -73,5 +73,5 @@ exec zsh
 | Gemini CLI | `gemini` を起動 | 同上 |
 | Grok Build | `grok login` | ブラウザで認証したあと、プロジェクトのディレクトリで `grok` を起動する |
 | Atuin（任意） | `atuin login` | 履歴を別のマシンと同期するときだけ |
-| 1Password CLI | 1Password アプリの 設定 → 開発者 で「1Password CLI と連携」を有効にする | `op vault list` で確認する。`op` が固まるときは [トラブルと復旧](./USAGE.md#トラブルと復旧) へ |
+| 1Password CLI | 1Password アプリの 設定 → 開発者 で「1Password CLI と連携」を有効にする | `op vault list` を実行し、Touch ID で承認できれば完了。`op` が固まるときは [トラブルと復旧](./USAGE.md#トラブルと復旧) へ |
 | SSH 鍵（任意） | なし | SSH でしか接続できないリモートを使うときだけ別に用意する |

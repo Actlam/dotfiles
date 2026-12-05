@@ -156,9 +156,9 @@ chezmoi cd                    # コミット、push、PR
 - Claude の自動モードの環境記述。`$defaults` を引き継ぎ、特定のリポジトリや公開範囲は書かない
 - 無効にするプラグイン。今は pstack と i-have-adhd を無効にして、普段は自動で使われないようにしている
 
-`chezmoi apply` を実行すると、`agent-settings-sync` がこの内容を `~/.claude/settings.json` と `~/.codex/config.toml` に反映します。TOML の読み込みに Python 3.11 以上を使うため、初回の `chezmoi apply` の前に Homebrew の Python を入れておきます。
+初回と、`settings-policy.json` か `agent-settings-sync` を変えたあとの `chezmoi apply` で、`agent-settings-sync` がこの内容を `~/.claude/settings.json` と `~/.codex/config.toml` に反映します。TOML の読み込みに Python 3.11 以上を使うため、初回の `chezmoi apply` の前に Homebrew の Python を入れておきます。
 
-変更したら、リポジトリで次のコマンドを実行して確認します。`--dry-run` は書き換えずに、変わるファイルを表示します。
+変更したら、リポジトリで次のコマンドを実行して確認します。`--dry-run` は書き換えずに、変わるファイルを表示します。`chezmoi apply` のあとでも同じコマンドで確認できます。
 
 ```sh
 python3 dot_local/bin/executable_agent-settings-sync --policy dot_agents/settings-policy.json --dry-run
