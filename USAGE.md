@@ -1,190 +1,220 @@
-# 使い方ガイド
+# 使い方
 
-この dotfiles 環境で「何かしたいとき」に何を使うかの早見表。`README.md` がセットアップと方針を扱うのに対し、こちらは**運用中のユースケース**だけを置く。
+この dotfiles を入れた環境で、やりたいことごとに使うコマンドをまとめています。導入手順は [README.md](./README.md) にあります。
 
-## キーバインド早見表
+## キーバインド
 
 | キー | 機能 | 担当 |
 |---|---|---|
-| `Ctrl+R` | 履歴の TUI 検索 | atuin |
-| `→` | インライン補完(グレー)を確定 | zsh-autosuggestions |
-| `Ctrl+T` | カレント以下のファイルを fzf | fzf + fd |
-| `Alt+C` | カレント以下のディレクトリを fzf で選んで cd | fzf + fd |
-| `Ctrl+]` | ghq 配下のリポジトリを fzf で選んで cd | 自作関数 |
-| `Tab` | 補完(コマンド/ファイル/CLI 引数) | zsh + 各 CLI 自前補完 |
+| `Ctrl+R` | 履歴を TUI で検索する | atuin |
+| `↑` | 入力中の文字で絞り込んだ履歴を開く | atuin |
+| `→` | グレーで出ている補完候補を確定する | zsh-autosuggestions |
+| `Ctrl+T` | カレント以下のファイルを fzf で選ぶ | fzf + fd |
+| `Alt+C` | カレント以下のディレクトリを fzf で選んで移動する | fzf + fd |
+| `Ctrl+]` | ghq 配下のリポジトリを fzf で選んで移動する | `.zshrc` の関数 |
+| `Tab` | コマンド、ファイル、CLI の引数を補完する | zsh と各 CLI の補完 |
 
-## ユースケース
-
-### 1. 過去のコマンドをまた使いたい
-
-| やりたいこと | 使うもの |
-|---|---|
-| 直前の同じコマンドの続きを書く | 入力始めて `→`(autosuggestions) |
-| もっと前の履歴を絞り込んで探す | `Ctrl+R`(atuin TUI) |
-| ↑ で前のコマンドに遡る | 矢印キー(atuin が入力済み文字でプレフィックス絞り込みした TUI を開く) |
-
-### 2. ファイル/ディレクトリを探す・移動する
+## ファイルとディレクトリを探す
 
 | やりたいこと | 使うもの |
 |---|---|
-| 過去の cd 先に飛ぶ | `cd <部分文字列>`(zoxide。`cd dot` で frecency 1 位) |
-| frecency 上位を TUI で選ぶ | `cdi [<query>]`(zoxide の interactive。`--cmd cd` 指定で `cdi` も自動生成される) |
-| カレント以下のファイル名検索 | `fd <pattern>` または `Ctrl+T` |
-| カレント以下のディレクトリに移動 | `Alt+C` |
-| コード内の文字列検索 | `rg <pattern>` |
-| ghq 配下のリポジトリに飛ぶ | `Ctrl+]` |
-| TUI で覗く・画像プレビュー | `y`(yazi。終了時に最終 dir へ自動 cd) |
+| 前に移動したディレクトリへ戻る | `cd <部分文字列>`（zoxide。`cd dot` で最もよく使う候補へ移動） |
+| 移動先の候補を TUI で選ぶ | `cdi [<query>]`（zoxide） |
+| カレント以下のファイル名を探す | `fd <pattern>` または `Ctrl+T` |
+| カレント以下のディレクトリへ移動する | `Alt+C` |
+| コード内の文字列を探す | `rg <pattern>` |
+| ghq 配下のリポジトリへ移動する | `Ctrl+]` |
+| ファイルを TUI で見る、画像をプレビューする | `y`（yazi。終了すると最後にいたディレクトリへ移動する） |
 
-`fd` / `rg` は `.gitignore` を尊重するので `node_modules` を踏まない。`find` / `grep` を直接使う場面はほぼ無い。
+`fd` と `rg` は `.gitignore` に従うため、`node_modules` などを検索しません。
 
-### 3. AI エージェントを並列で動かす
+yazi の画像、動画、PDF のプレビューは Kitty Graphics Protocol に対応した端末（Ghostty、WezTerm、kitty）で使えます。Alacritty や macOS 標準のターミナルでは文字情報だけになります。
 
-Claude Code / Codex / gemini-cli を**同時に複数走らせる**ときの定石。各エージェントを別 worktree に閉じ込めて衝突を避ける。
+## ターミナルの出力を調整する
+
+| やりたいこと | 使うもの |
+|---|---|
+| ページャを使わずにファイルを表示する | `cat <file>`（`bat --paging=never` のエイリアス） |
+| アイコンなしの `ls` 出力を貼り付ける | `command ls`（eza のエイリアスを通さない） |
+| コマンドの正体を確かめる | `which <cmd>`（関数なら本体を表示）、`whence -p <cmd>`（実行ファイルのパスだけ） |
+
+## AI エージェントを並べて動かす
+
+Claude Code、Codex、Gemini CLI を同時に動かすときは、エージェントごとに worktree を分けて作業がぶつからないようにします。gwq は worktree をリポジトリの外の `~/worktrees/<host>/<owner>/<repo>/<branch>` に作ります。
 
 ```sh
-gwq add -b feature/agent-a    # ~/worktrees/<host>/<owner>/<repo>/feature/agent-a に新規 worktree
-gwq cd feature/agent-a        # そこに cd(現在のシェルで切替、新シェルは起動しない)
-claude                        # エージェント A をここで起動
+gwq add -b feature/agent-a    # worktree を作る
+gwq cd feature/agent-a        # 今のシェルのまま移動する
+claude                        # エージェント A を起動する
 
-# 別タブで:
-gwq add -b feature/agent-b    # 別 worktree を作る
-gwq cd feature/agent-b        # そっちに移動
-codex                         # エージェント B
+# 別のタブで
+gwq add -b feature/agent-b
+gwq cd feature/agent-b
+codex                         # エージェント B を起動する
 
-gwq list                      # 全 worktree 一覧
-gwq remove feature/agent-a    # 終わった worktree を消す
+gwq list                      # worktree の一覧
+gwq remove feature/agent-a    # 使い終わった worktree を消す
 ```
 
-`tmux` セッション内で `Claude Code Agent Teams` (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` 設定済み)を使うと、1 つの Claude Code 内で複数エージェントを並列実行できる。tmux 前提。
+`gwq cd [<pattern>]` はパターンを省くと fzf で選べます。
 
-### 4. PR / コードレビュー
+`.zshrc` で `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` を設定しているので、tmux のセッション内では Claude Code の Agent Teams で複数のエージェントを並べて動かせます。
+
+## 差分を見る、レビューする
 
 | やりたいこと | コマンド |
 |---|---|
-| ローカルの作業差分を browser で見る | `difit`(タブを閉じるとサーバーも自動停止) |
+| 作業中の差分をブラウザで見る | `difit`（タブを閉じるとサーバーも止まる） |
 | HEAD のコミットだけ見る | `difit HEAD` |
-| main からの全差分 | `difit main HEAD` |
+| main からの差分をすべて見る | `difit main HEAD` |
 | GitHub の PR を見る | `difit --pr <PR URL>` |
-| スクリプト用途/grep の比較 | 引き続き `git diff` |
-| TUI で stage/commit/log | `lg`(lazygit) |
+| スクリプトや grep で比べる | `git diff` |
+| TUI でステージ、コミット、ログを扱う | `lg`（lazygit） |
 
-`git diff` の内部 pager は `git-delta` が自動で着色する(構造解析が要る時は別途 `difftastic` を併用してもよい)。
+`git diff` の出力は git-delta が色付けします。
 
-### 5. 言語ランタイムをプロジェクトごとに切り替える
+## 言語のバージョンをプロジェクトごとに切り替える
 
 ```sh
 cd ~/ghq/github.com/foo/bar
-mise use node@22              # ./mise.toml に node = "22" が書かれる
-# 以後そのリポジトリに入った瞬間、mise が自動で node@22 に切替
-mise current                  # ここで何が active か
+mise use node@22              # ./mise.toml に node = "22" を書く
+mise current                  # 今どのバージョンが有効かを見る
 ```
 
-**AI エージェントがリポジトリ内でコマンドを叩くとき、mise.toml を見て正しい Node を使う**のがこの構成の主目的。逆に言うと、リポジトリに `mise.toml` を一度書けば、エージェントへの「このプロジェクトは Node 22 です」という指示が要らなくなる。
+リポジトリに入ると、mise が `mise.toml` のバージョンへ自動で切り替えます。`.zshenv` で mise の shims を PATH に入れているため、AI エージェントが実行する非対話シェルでも同じバージョンが使われます。プロジェクトで使う Node のバージョンをエージェントに毎回伝える必要はありません。
 
-### 6. グローバル CLI を増やす
+グローバルな既定は `mise use -g node@lts` のように指定します。
+
+## CLI を追加、更新、削除する
+
+Homebrew で入れるものは `brew install <name>` で試し、使い続けるなら `Brewfile` に `brew "<name>"` を手で書き足します。`brew bundle dump --force` は関係のないものまで書き出すため使いません。別のマシンで反映するときは `brew bundle --file Brewfile` を実行します。
+
+npm で配布される CLI は mise で入れます。
 
 ```sh
-mise use -g npm:<package>     # ~/.config/mise/config.toml に追記され、即 PATH に乗る
-mise use -g npm:<pkg>@<ver>   # バージョン固定
+mise use -g npm:<package>          # ~/.config/mise/config.toml に追記され、すぐ使える
+mise use -g npm:<package>@<ver>    # バージョンを固定する
+mise outdated                      # 更新できるものを確認する
+mise upgrade                       # すべて更新する（個別なら mise upgrade npm:<package>）
+mise install                       # 設定ファイルの内容を入れ直す
 ```
 
-例: `mise use -g npm:typescript`
+グローバル設定の多くは `latest` を指定しているので、ときどき `mise upgrade` を実行します。
 
-CLI を**消す**: `~/.config/mise/config.toml` から該当行を削除したうえで `mise uninstall npm:<pkg>` を打つ(`mise install` は不足分の install しかしないので、消えた行のバイナリは自動撤去されない)。
+削除するときは、`~/.config/mise/config.toml` から該当行を消してから `mise uninstall npm:<package>` を実行します。`mise install` は足りないものを入れるだけで、行を消したツールは残ります。
 
-CLI を**更新**: `mise upgrade`(全部)または `mise upgrade npm:<pkg>`(個別)。設定で `latest` 指定にしているなら定期実行が運用の基本。`mise outdated` で更新可能なものを事前確認できる。
+npm 以外は backend を変えます（`mise use -g cargo:<crate>`、`pipx:<package>`、`go:<package>` など）。
 
-非 npm の CLI は backend を変える: `mise use -g cargo:<crate>` / `mise use -g pipx:<py-pkg>` / `mise use -g go:<pkg>` 等。
+`bun install -g` は使いません。`~/.bun/bin` に入って mise の管理から外れるためです。プロジェクトでの `bun install`、`bun add`、`bun run` は問題ありません。
 
-### 7. dotfiles を編集する
+## dotfiles を編集する
 
 ```sh
-chezmoi cd                    # ~/ghq/github.com/Actlam/dotfiles へ移動
-# 編集 → コミット → push
-chezmoi diff                  # ホーム ↔ リポジトリの差分プレビュー
-chezmoi apply                 # リポジトリ → ホームへ反映
-chezmoi add <path>            # 手動で編集した家のファイルを取り込む
+chezmoi cd                    # リポジトリへ移動する（コミットと push はここで）
+chezmoi diff                  # ホームとリポジトリの差分を見る
+chezmoi apply                 # リポジトリの内容をホームに反映する
+chezmoi add <path>            # ホーム側で編集したファイルを取り込む
+chezmoi managed               # 管理対象の一覧
+chezmoi edit-config           # Git の名前とメール（[data]）を変える
+exec zsh                      # 今のシェルに反映する
 ```
 
-dotfiles を変更したら `exec zsh` で現セッションに反映する(reload しない限り旧 .zshrc のまま)。
+`chezmoi apply` のあとも、今開いているシェルは古い `.zshrc` のままです。`exec zsh` で読み直します。
 
-#### エージェントの共通指示をPC間で共有する
+### コミット前にシークレットを確認する
 
-`~/.agents/AGENTS.md` を共通指示の唯一の正本としてchezmoi管理する。Codexは `~/.codex/AGENTS.md` のsymlink、Claude Codeは `~/.claude/CLAUDE.md`、Gemini CLIは `~/.gemini/GEMINI.md` のimportから同じ内容を読み込む。
+```sh
+git diff --cached --name-only
+rg -n "token|secret|password|oauth|ghp_|gho_|github_pat|AKIA[0-9A-Z]{16}|BEGIN .*PRIVATE KEY"
+```
 
-あるPCで内容を更新した場合は正本を編集し、通常のGitレビューを経て全PCへ反映する。ツール別の入口ファイルに共通指示を重複して書かない。
+`~/.ssh`、`hosts.yml`、`.env`、`.npmrc`、`.netrc`、トークン、秘密鍵、認証情報はコミットしません。
+
+### エージェントの共通指示を変える
+
+共通指示の本体は `~/.agents/AGENTS.md`（リポジトリでは `dot_agents/AGENTS.md`）です。各 CLI は次のファイルから同じ内容を読みます。
+
+- Codex: `~/.codex/AGENTS.md`（本体へのシンボリックリンク）
+- Claude Code: `~/.claude/CLAUDE.md`（本体を import）
+- Gemini CLI: `~/.gemini/GEMINI.md`（本体を import）
+
+各 CLI のファイルには共通指示を書かず、本体だけを編集します。セッション名の付け方や差分表示の手順は `dot_agents/session-tools.md` にあります。
 
 ```sh
 ${EDITOR:-vi} ~/.agents/AGENTS.md
 chezmoi diff ~/.agents/AGENTS.md
 chezmoi add ~/.agents/AGENTS.md
-chezmoi cd                    # commit / push / PR
+chezmoi cd                    # コミット、push、PR
 ```
 
-別PCでは、マージ後に `chezmoi update` して各エージェントを新しく起動する。起動済みセッションへ確実に反映したい場合は再起動する。
+ほかのマシンでは、PR をマージしたあとに `chezmoi update` を実行し、各エージェントを起動し直します。
 
-#### Raindrop MCP を Codex に接続する
+### エージェントの設定を変える
 
-公式サーバーへの接続設定は [dot_codex/mcp/raindrop.toml](./dot_codex/mcp/raindrop.toml) が正本。`chezmoi apply` は設定断片を `~/.codex/mcp/raindrop.toml` に配布するだけで、Codexはこのディレクトリを自動では読み込まない。
+`dot_agents/settings-policy.json` で管理しているのは次の2つだけです。権限、フック、MCP の接続などマシンごとの設定には触れません。
 
-Node.js / npm が使える環境で、断片内の `[mcp_servers.raindrop]` テーブルを `~/.codex/config.toml` に追加する。同名テーブルがある場合は置き換え、他の設定は保持する。次のコマンドで登録内容を確認する。
+- Claude の自動モードの環境記述。`$defaults` を引き継ぎ、特定のリポジトリや公開範囲は書かない
+- 無効にするプラグイン。今は pstack と i-have-adhd を無効にして、普段は自動で使われないようにしている
+
+初回と、`settings-policy.json` か `agent-settings-sync` を変えたあとの `chezmoi apply` で、`agent-settings-sync` がこの内容を `~/.claude/settings.json` と `~/.codex/config.toml` に反映します。TOML の読み込みに Python 3.11 以上を使うため、初回の `chezmoi apply` の前に Homebrew の Python を入れておきます。
+
+変更したら、リポジトリで次のコマンドを実行して確認します。`--dry-run` は書き換えずに、変わるファイルを表示します。`chezmoi apply` のあとでも同じコマンドで確認できます。
 
 ```sh
-codex mcp get raindrop
+python3 dot_local/bin/executable_agent-settings-sync --policy dot_agents/settings-policy.json --dry-run
+python3 -m unittest discover -s tests -v
 ```
 
-初回は次のコマンドを実行し、開いたブラウザでRaindropにログインしてアクセスを許可する。接続成功後は `Ctrl+C` で終了し、Codexのセッションを再開または新規起動する。
+pstack を一時的に使うときは、その CLI のプラグイン管理で有効にします。常に有効へ戻すなら `settings-policy.json` からも外します。設定ファイルの機密値はリポジトリにコピーしません。
+
+Claude Code の安全設定（git push の警告フック、`permissions.deny`、帰属表記の無効化）は `run_onchange_after_claude-safety-merge.sh` が `~/.claude/settings.json` に書き込みます。ほかの項目はそのまま残ります。
+
+### Raindrop MCP を Codex につなぐ
+
+接続設定の元ファイルは [dot_codex/mcp/raindrop.toml](./dot_codex/mcp/raindrop.toml) です。`chezmoi apply` はこのファイルを `~/.codex/mcp/raindrop.toml` に置くだけで、Codex はこのディレクトリを読み込みません。
+
+1. Node.js と npm が使える状態で、ファイル内の `[mcp_servers.raindrop]` テーブルを `~/.codex/config.toml` に追加する。同じ名前のテーブルがあれば置き換え、ほかの設定は残す。
+2. `codex mcp get raindrop` で登録内容を確認する。
+3. 初回は次のコマンドを実行し、開いたブラウザで Raindrop にログインしてアクセスを許可する。つながったら `Ctrl+C` で止め、Codex のセッションを再開するか新しく起動する。
 
 ```sh
 npx -y mcp-remote@0.8.4 https://api.raindrop.io/rest/v2/ai/mcp
 ```
 
-[公式手順](https://help.raindrop.io/integrations/mcp)の `mcp-remote` を使用し、検証したバージョンを固定する。Codexの直接HTTP接続ではOAuthクライアント登録が拒否されたため、この構成では `codex mcp login raindrop` は使わない。初回ダウンロードを考慮して起動待ち時間は60秒にする。
+[Raindrop の公式手順](https://help.raindrop.io/integrations/mcp)にある `mcp-remote` を使い、動作を確かめたバージョンに固定しています。Codex から直接 HTTP でつなぐと OAuth のクライアント登録が拒否されたため、`codex mcp login raindrop` は使いません。初回はダウンロードに時間がかかるので、起動の待ち時間を60秒にしています。
 
-認証情報は `mcp-remote` がローカルの `~/.mcp-auth` に保存する。dotfilesへ取り込まない。公式MCPは閲覧・編集権限を要求するため、ブックマークの更新や削除は依頼内容を確認して実行する。
+認証情報は `mcp-remote` が `~/.mcp-auth` に保存します。dotfiles には取り込みません。公式の MCP は閲覧と編集の権限を求めるため、ブックマークの更新や削除は依頼内容を確かめてから実行します。
 
-### 8. ターミナル出力で困ったとき
+## トラブルと復旧
 
-| やりたいこと | コマンド |
-|---|---|
-| `cat <file>` がページャに食われる | 既に `cat` は `bat --paging=never` のエイリアス。別 alias で `bat` を直接呼ぶ手もある |
-| `ls` の出力が icons 込みで PR 用 paste したい | `command ls`(eza alias を bypass) |
-| 直前のコマンドのみ shell で見せたい | `which <cmd>`(関数の場合は本体表示)、`whence -p <cmd>`(実体パスのみ) |
+### brew bundle で /Applications のアプリが消える
 
-## 落とし穴 / よくあるハマり
+`/Applications` に手で入れた WezTerm、Zed、Ghostty を Homebrew が引き取るとき、内部で `sudo chmod -R a+rX` を実行します。非対話シェルでは sudo が失敗し、Homebrew が `.app` ごと削除します。
 
-### `bun install -g` は使わない
+`brew bundle` は対話シェルで実行し、sudo のパスワードを入力してください。
 
-グローバル CLI 配置は **mise に集約**してある(`~/.config/mise/config.toml`)。`bun install -g <pkg>` を打つと `~/.bun/bin` 配下に入って mise 管理から外れるので避ける。
+### 以前の失敗で残ったシンボリックリンクで再インストールが失敗する
 
-プロジェクト用途の `bun install` / `bun add` / `bun run` はそのまま使ってよい(変化なし)。
+次のパスに、リンク先のないシンボリックリンクが残っていないか確かめます。
 
-### gwq の worktree 場所はリポジトリの**外**
+```sh
+ls -la /opt/homebrew/bin/zed
+ls -la /opt/homebrew/bin/wezterm
+ls -la /opt/homebrew/etc/bash_completion.d/wezterm
+```
 
-旧 `gwt` 関数は `<repo>/.worktrees/<branch>` に置いていたが、`gwq` は `~/worktrees/<host>/<owner>/<repo>/<branch>`(ghq 構造ミラー)。リポジトリ内には出ない。
+残っていれば `rm`（root 所有なら `sudo rm`）で消し、`brew install --cask <name>` をやり直します。
 
-### `chezmoi apply` 後に `exec zsh` が要る
+### /etc/zshenv に ZDOTDIR が残っている
 
-dotfiles を更新しても**現在のシェル**には反映されない。`exec zsh` で再読み込みすれば即反映。
+古い設定で `/etc/zshenv` に `ZDOTDIR=$HOME/.config/zsh` が書かれていると、chezmoi が置く `~/.zshrc` が読まれません。`sudoedit /etc/zshenv` でその行だけを消します。`/etc/zshenv` 自体は残します。
 
-### `brew bundle` は対話シェルで実行する
+### 1Password CLI が固まる
 
-cask の adopt が `sudo` を要求する場合があり、非対話シェルだと sudo 失敗 →`/Applications/<App>.app` が消える事故になり得る(README ハマりどころ参照)。
-
-### ターミナルは Ghostty 推奨
-
-yazi の画像 / 動画 / PDF プレビューは **Kitty Graphics Protocol** 対応の端末 (Ghostty / WezTerm / kitty) でないと完全には機能しない。Alacritty や macOS 標準 Terminal では文字情報のみ。
-
-### `/etc/zshenv` の `ZDOTDIR` は除去済みであること
-
-旧設定の名残で `/etc/zshenv` に `ZDOTDIR=$HOME/.config/zsh` が残っていると、chezmoi 管理の `~/.zshrc` が読まれない(代わりに `~/.config/zsh/.zshenv` のブリッジが救うが、毎回それを通すのは無駄)。新規 Mac セットアップ時は `sudoedit /etc/zshenv` で該当行を消す。
-
-### 1Password CLI (op) が固まる (macOS 26 Tahoe)
-
-macOS 26 では Caskroom 配下のバイナリが起動時に `_dyld_start` で停止する事象がある(別パスへコピーすると起動する。詳細と撤去条件は `dot_local/bin/executable_op-fix` のコメント参照)。
+macOS 26 では、Caskroom 配下の `op` が起動直後に止まることがあります。別のパスにコピーすると起動します。経緯と、この対処をやめる条件は `dot_local/bin/executable_op-fix` のコメントにあります。
 
 | 症状 | 対処 |
 |---|---|
-| `brew install/upgrade 1password-cli` が completion 生成で固まる | `pkill -x op` で続行。バイナリは使えるが shell 補完は欠落しうる |
-| `op --version` など起動自体が固まる | `op-fix` を実行(chezmoi が `~/.local/bin` に配布。upgrade で symlink に戻るたびに再実行) |
-| 認証付きコマンド(`op read` 等)だけ固まる | そのコマンドに限り `--cache=false` を1回試す。改善しなければ別原因として切り分ける |
+| `brew install` や `brew upgrade` で 1password-cli の補完の生成が止まる | `pkill -x op` で先へ進める。`op` は使えるが、シェルの補完が入らないことがある |
+| `op --version` などで起動そのものが止まる | `op-fix` を実行する。chezmoi が `~/.local/bin` に置いている。upgrade でシンボリックリンクに戻るたびに実行し直す |
+| `op read` など認証が必要なコマンドだけ止まる | そのコマンドに `--cache=false` を付けて1回試す。直らなければ別の原因として調べる |
