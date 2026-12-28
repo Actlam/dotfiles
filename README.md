@@ -1,8 +1,8 @@
 # dotfiles
 
-新しい Mac でターミナル環境をすぐ再現するための個人用 dotfiles です。[chezmoi](https://www.chezmoi.io/) で管理しています。
+新しい Mac でターミナル環境をすぐ再現するための個人用 dotfiles で、[chezmoi](https://www.chezmoi.io/) で管理している。
 
-日々の使い方、設定の変え方、困ったときの対処は [USAGE.md](./USAGE.md) にまとめています。
+日々の使い方、設定の変え方、困ったときの対処は [USAGE.md](./USAGE.md) にまとめている。
 
 ## 方針
 
@@ -25,7 +25,7 @@
   - Claude と Codex のプラグイン設定の一部（`dot_agents/settings-policy.json`）
   - Claude Code のステータスライン用スクリプト（`dot_claude/status-line.py`）
 
-Claude と Codex の設定ファイルはマシンごとに中身が違うため、まるごとは管理しません。chezmoi の適用時に、`run_onchange_after_*` スクリプトが担当する項目だけを書き換えます。
+Claude と Codex の設定ファイルはマシンごとに中身が違うため、まるごとは管理しない。chezmoi の適用時に、`run_onchange_after_*` スクリプトが担当する項目だけを書き換える。
 
 ## 管理しないもの
 
@@ -33,11 +33,11 @@ Claude と Codex の設定ファイルはマシンごとに中身が違うため
 - nvim と fish の設定
 - macOS の defaults と、セットアップを自動で進める bootstrap スクリプト
 
-設定の詳細は各ファイルを直接見てください。
+設定の詳細は各ファイルを直接見る。
 
 ## セットアップ
 
-リポジトリは `~/ghq/github.com/Actlam/dotfiles` に置きます（ghq の root を変えた場合はその下）。新しい Mac では、先に Xcode Command Line Tools と Homebrew を入れます。
+リポジトリは `~/ghq/github.com/Actlam/dotfiles` に置く（ghq の root を変えた場合はその下）。新しい Mac では、先に Xcode Command Line Tools と Homebrew を入れる。
 
 ```sh
 xcode-select --install
@@ -57,13 +57,13 @@ herdr integration install claude
 exec zsh
 ```
 
-`brew bundle` は必ず対話シェルで実行し、sudo のパスワードを入力してください。非対話シェルでは `/Applications` のアプリが消えることがあります。詳しくは [USAGE.md のトラブルと復旧](./USAGE.md#トラブルと復旧) を見てください。
+`brew bundle` は必ず対話シェルで実行し、sudo のパスワードを入力する。非対話シェルでは `/Applications` のアプリが消えることがある。詳しくは [USAGE.md のトラブルと復旧](./USAGE.md#トラブルと復旧) を参照する。
 
-`/etc/zshenv` に `ZDOTDIR` が書かれている Mac では、`chezmoi apply` の前にその行を消します。手順は同じ節にあります。
+`/etc/zshenv` に `ZDOTDIR` が書かれている Mac では、`chezmoi apply` の前にその行を消す。手順は同じ節にある。
 
 ### 初回の認証
 
-認証情報はリポジトリに入れないため、`exec zsh` のあとにマシンごとに手で済ませます。
+認証情報はリポジトリに入れないため、`exec zsh` のあとにマシンごとに手で済ませる。
 
 | 対象 | 操作 | 補足 |
 |---|---|---|
