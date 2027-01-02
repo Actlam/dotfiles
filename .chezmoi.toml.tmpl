@@ -1,4 +1,7 @@
-{{- $email := promptStringOnce . "email" "Git email address" "stream.actlam@gmail.com" -}}
+{{- $email := promptStringOnce . "email" "Git email address" | trim -}}
+{{- if not $email -}}
+{{- fail "Git email address is required. See https://github.com/settings/emails for your GitHub noreply address." -}}
+{{- end -}}
 {{- $name := promptStringOnce . "name" "Git author name" "Actlam" -}}
 {{- $ghqRoot := promptStringOnce . "ghqRoot" "ghq root directory" "~/ghq" -}}
 

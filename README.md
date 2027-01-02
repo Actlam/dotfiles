@@ -37,6 +37,8 @@ Claude と Codex の設定ファイルはマシンごとに中身が違うため
 
 ## セットアップ
 
+初回の `chezmoi init` でGitのメールアドレスを入力する。公開コミットに個人のアドレスを載せたくない場合は、[GitHubのメール設定](https://github.com/settings/emails)で「Keep my email addresses private」を有効にし、表示される `noreply` アドレスを使う。入力値は各PCのchezmoi設定に保存する。
+
 リポジトリは `~/ghq/github.com/Actlam/dotfiles` に置く（ghq の root を変えた場合はその下）。新しい Mac では、先に Xcode Command Line Tools と Homebrew を入れる。
 
 ```sh
