@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+# 会社用の gws (~/.config/gws・OS キーチェーン) と衝突しない個人 Google アカウント用ラッパー。
+set -eu
+export GOOGLE_WORKSPACE_CLI_CONFIG_DIR="${HOME}/.config/gws-personal"
+export GOOGLE_WORKSPACE_CLI_KEYRING_BACKEND="file"
+exec gws "$@"
