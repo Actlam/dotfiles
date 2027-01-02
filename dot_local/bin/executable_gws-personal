@@ -1,6 +1,28 @@
 #!/usr/bin/env sh
-# 会社用の gws (~/.config/gws・OS キーチェーン) と衝突しない個人 Google アカウント用ラッパー。
+# 会社用の gws と衝突しない個人 Google アカウント用ラッパー。
 set -eu
-export GOOGLE_WORKSPACE_CLI_CONFIG_DIR="${HOME}/.config/gws-personal"
+
+# gws は保存済みの認証情報より環境変数を優先する。値は表示しない。
+if [ -n "${GOOGLE_WORKSPACE_CLI_TOKEN+x}${GOOGLE_WORKSPACE_CLI_CREDENTIALS_FILE+x}${GOOGLE_APPLICATION_CREDENTIALS+x}" ] ||
+   [ -n "${GOOGLE_WORKSPACE_CLI_CLIENT_ID+x}${GOOGLE_WORKSPACE_CLI_CLIENT_SECRET+x}" ]; then
+    echo 'gws-personal: Google の認証用環境変数を解除してから実行してください。' >&2
+    exit 1
+fi
+
+# gws 自身が .env を読み込む。実行時のパスを変えず、物理的な親まで調べる。
+(
+    while :; do
+        if [ ! -x . ] || [ -e .env ] || [ -L .env ]; then
+            echo 'gws-personal: 現在地と親に .env がないことを確認できる場所で実行してください。' >&2
+            exit 1
+        fi
+        [ . -ef / ] && break
+        cd -P ..
+    done
+)
+
+export GOOGLE_WORKSPACE_CLI_CONFIG_DIR="${HOME:?}/.config/gws-personal"
 export GOOGLE_WORKSPACE_CLI_KEYRING_BACKEND="file"
+# 個人用の認証が使えなくても gcloud の既定の認証情報へ切り替えない。
+export GOOGLE_APPLICATION_CREDENTIALS=/dev/null
 exec gws "$@"
