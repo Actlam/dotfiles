@@ -121,6 +121,18 @@ exec zsh                      # 今のシェルに反映する
 
 `chezmoi apply` のあとも、今開いているシェルは古い `.zshrc` のままなので、`exec zsh` で読み直す。
 
+### Gitのメールアドレスを変更する
+
+既存のPCでは `chezmoi init` を再実行しても保存済みの値を使う。`chezmoi edit-config` で `[data]` の `email` を[GitHubのメール設定](https://github.com/settings/emails)に表示される `noreply` アドレスに変更し、次のコマンドで反映する。
+
+```sh
+chezmoi apply ~/.gitconfig
+git config --global --get user.email
+git config --show-origin --get user.email  # 対象リポジトリで個別設定の有無も確認する
+```
+
+変更は今後のコミットに適用される。過去のコミットのメールアドレスは変わらない。
+
 ### コミット前にシークレットを確認する
 
 ```sh
