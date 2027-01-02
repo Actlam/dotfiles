@@ -74,6 +74,14 @@ exec zsh
 | Codex | `codex` を起動 | 同上 |
 | Gemini CLI | `gemini` を起動 | 同上 |
 | Grok Build | `grok login` | ブラウザで認証したあと、プロジェクトのディレクトリで `grok` を起動する |
+| Google Workspace CLI（任意） | `gws auth login` / `gws-personal auth login` | 会社用は `~/.config/gws`、個人用は `~/.config/gws-personal` に OAuth クライアント JSON を置いて分離する |
 | Atuin（任意） | `atuin login` | 履歴を別のマシンと同期するときだけ |
 | 1Password CLI | 1Password アプリの 設定 → 開発者 で「1Password CLI と連携」を有効にする | `op vault list` を実行し、Touch ID で承認できれば完了。`op` が固まるときは [トラブルと復旧](./USAGE.md#トラブルと復旧) へ |
 | SSH 鍵（任意） | なし | SSH でしか接続できないリモートを使うときだけ別に用意する |
+
+`gws-personal` はアカウントの取り違えを防ぐため、次の場合に起動を止める。
+
+- `GOOGLE_WORKSPACE_CLI_TOKEN`、`GOOGLE_WORKSPACE_CLI_CREDENTIALS_FILE`、`GOOGLE_WORKSPACE_CLI_CLIENT_ID`、`GOOGLE_WORKSPACE_CLI_CLIENT_SECRET`、`GOOGLE_APPLICATION_CREDENTIALS` のいずれかが設定されている。個人用のシェルで該当する変数を解除する。
+- 現在のディレクトリかその親に `.env` がある。内容にかかわらず停止するため、`.env` のない場所から実行する。
+
+個人用の認証が使えない場合も gcloud の既定の認証情報には切り替えない。`gws-personal auth login` で再認証する。
